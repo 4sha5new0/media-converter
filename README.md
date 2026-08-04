@@ -63,6 +63,30 @@ This runs `download-ffmpeg.ps1` (fetches `ffmpeg.exe`/`ffprobe.exe` into
 ffmpeg bundled inside. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 for ffmpeg's license/attribution, since it's GPL-licensed.
 
+### Antivirus false positives
+
+Windows Defender (and some other antivirus engines) sometimes flag
+PyInstaller `--onefile` executables as suspicious. This is a very common,
+widely-documented false positive for this kind of packaging — it's about
+*how* the exe is packed (a self-extracting archive containing a Python
+runtime), not the code itself. Mitigations already applied here:
+
+- UPX compression is disabled (`upx=False` in `media_converter.spec`) —
+  UPX-packed executables are the single biggest trigger for this.
+- The exe carries proper version/company metadata (`version_info.txt`)
+  instead of looking anonymous.
+
+If it's still flagged after rebuilding:
+1. Submit the file at
+   [Microsoft Defender's false-positive submission page](https://www.microsoft.com/en-us/wdsi/filesubmission) —
+   Defender-specific flags are usually cleared within a day or two once
+   reviewed.
+2. For a more permanent fix (removes the "Unknown Publisher" warning too),
+   sign the exe with a code-signing certificate — this costs money
+   (roughly $100-400/year from a CA) and isn't set up in this project by
+   default, but is the only fix that reliably prevents future false
+   positives across all antivirus vendors and SmartScreen.
+
 ## Project layout
 
 ```
@@ -149,6 +173,28 @@ Windows環境を用意しなくてもexeを生成できます。
 `dist\MediaConverter.exe` が生成されます。ffmpegはGPLライセンスのため、
 帰属表示については [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を
 参照してください。
+
+### ウイルスチェックの誤検知について
+
+PyInstallerの `--onefile` 形式のexeは、Windows Defenderなど一部のアンチ
+ウイルスソフトに誤検知されることがあります。これはこの形式のパッケージング
+（Pythonランタイムを含む自己展開型アーカイブ）でよく知られた誤検知であり、
+コードの内容自体が問題なのではありません。本プロジェクトでは以下の対策を
+すでに反映済みです:
+
+- UPX圧縮を無効化（`media_converter.spec` の `upx=False`）— 誤検知の
+  最大要因のひとつです。
+- exeにバージョン情報・会社名などのメタデータを埋め込み（`version_info.txt`）、
+  「素性不明のファイル」に見えないようにしています。
+
+再ビルドしても引っかかる場合:
+1. [Microsoft Defenderの誤検知報告ページ](https://www.microsoft.com/en-us/wdsi/filesubmission)
+   にファイルを提出してください。Defenderに関しては、審査後1〜2日程度で
+   解除されることが多いです。
+2. より恒久的に解決したい場合は、コード署名証明書でexeに署名する方法が
+   あります（「発行元不明」の警告も消えます）。年間おおよそ1〜4万円程度の
+   費用がかかり、本プロジェクトにはデフォルトでは組み込まれていませんが、
+   すべてのアンチウイルス・SmartScreenに対して確実に効く唯一の恒久対策です。
 
 ## ライセンス
 

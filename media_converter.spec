@@ -52,7 +52,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=False,           # UPX-packed onefile exes are a common AV false-positive trigger
     upx_exclude=[],
     runtime_tmpdir=None,
     console=False,       # no console window (GUI app)
@@ -61,4 +61,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    version='version_info.txt',   # company/product metadata; see version_info.txt
 )
