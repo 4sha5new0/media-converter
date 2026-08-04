@@ -25,13 +25,15 @@ video files between formats — with a GUI in **English / 日本語**.
 - **Multi-file selection** with a mixed batch (images + audio + video in one
   batch; each file is routed to the matching settings tab).
 - **English / Japanese** UI, switchable at runtime.
-- Ships as a **single portable .exe** on Windows — no installer required.
+- Ships as a **single portable .exe** on Windows — no installer required,
+  and **ffmpeg/ffprobe are bundled inside** (no separate ffmpeg install
+  needed to use the released exe).
 
 ## Requirements
 
-- Python 3.9+
-- [ffmpeg](https://ffmpeg.org/download.html) on `PATH` (required only for
-  audio/video conversion — image conversion works without it)
+- **Running the released .exe**: nothing else — ffmpeg is bundled in.
+- **Running from source**: Python 3.9+, plus ffmpeg on `PATH` (only needed
+  for audio/video conversion — image conversion works without it).
 
 ## Running from source
 
@@ -44,8 +46,9 @@ python main.py
 
 A GitHub Actions workflow (`.github/workflows/build.yml`) builds
 `MediaConverter.exe` automatically whenever a tag like `v1.0.0` is pushed,
-and attaches it to the corresponding GitHub Release — no Windows machine
-needed to produce it.
+downloads a static ffmpeg build, bundles it into the exe, and attaches the
+result to the corresponding GitHub Release — no Windows machine needed to
+produce it.
 
 To build locally on Windows instead:
 
@@ -54,23 +57,27 @@ To build locally on Windows instead:
 # or: build.bat
 ```
 
-This produces `dist\MediaConverter.exe` — a single file, no installation
-required. Note that ffmpeg is **not bundled**; place `ffmpeg.exe` /
-`ffprobe.exe` on `PATH` or next to the exe for audio/video conversion.
+This runs `download-ffmpeg.ps1` (fetches `ffmpeg.exe`/`ffprobe.exe` into
+`ffmpeg_bin\`, skipped if already present) and then PyInstaller, producing
+`dist\MediaConverter.exe` — a single file, no installation required, with
+ffmpeg bundled inside. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+for ffmpeg's license/attribution, since it's GPL-licensed.
 
 ## Project layout
 
 ```
 media-converter/
-├── main.py                 # entry point
+├── main.py                  # entry point
 ├── src/
-│   ├── gui.py               # tkinter GUI
-│   ├── file_signature.py    # magic-byte format detection
-│   ├── image_converter.py   # Pillow-based image conversion
-│   ├── av_converter.py      # ffmpeg command building/execution
-│   └── i18n.py              # EN/JA string table
-├── media_converter.spec     # PyInstaller spec
-├── build.ps1 / build.bat    # local Windows build scripts
+│   ├── gui.py                # tkinter GUI
+│   ├── file_signature.py     # magic-byte format detection
+│   ├── image_converter.py    # Pillow-based image conversion
+│   ├── av_converter.py       # ffmpeg command building/execution
+│   └── i18n.py                # EN/JA string table
+├── media_converter.spec      # PyInstaller spec (bundles ffmpeg_bin/ if present)
+├── download-ffmpeg.ps1       # fetches ffmpeg.exe/ffprobe.exe into ffmpeg_bin/
+├── build.ps1 / build.bat     # local Windows build scripts
+├── THIRD_PARTY_NOTICES.md    # ffmpeg (GPL) attribution
 └── .github/workflows/build.yml
 ```
 
@@ -106,13 +113,15 @@ MIT — see [LICENSE](LICENSE).
 - **複数ファイル選択**に対応（画像・音声・動画を一括で選択した場合も、
   各ファイルは種類ごとの設定タブに自動で振り分けられます）。
 - **日本語／英語**のUIを実行中に切り替え可能。
-- Windows版は**インストール不要の単一exeファイル**として配布されます。
+- Windows版は**インストール不要の単一exeファイル**として配布され、
+  **ffmpeg/ffprobeも同梱**されています（配布されたexeを使う場合、別途
+  ffmpegをインストールする必要はありません）。
 
 ## 必要環境
 
-- Python 3.9以上
-- `PATH` 上の [ffmpeg](https://ffmpeg.org/download.html)（音声・動画変換に
-  必要。画像変換のみであれば不要です）
+- **配布済みexeを使う場合**: 追加インストール不要（ffmpegは同梱済み）。
+- **ソースから実行する場合**: Python 3.9以上、および `PATH` 上の
+  ffmpeg（音声・動画変換にのみ必要。画像変換のみであれば不要です）。
 
 ## ソースから実行する
 
@@ -124,9 +133,9 @@ python main.py
 ## Windows用exeのビルド
 
 `v1.0.0` のようなタグをpushすると、GitHub Actions
-（`.github/workflows/build.yml`）が自動的に `MediaConverter.exe` を
-ビルドし、対応するGitHub Releaseに添付します。Windows環境を用意しなくても
-exeを生成できます。
+（`.github/workflows/build.yml`）が自動的に静的ビルドのffmpegを取得して
+`MediaConverter.exe` に同梱・ビルドし、対応するGitHub Releaseに添付します。
+Windows環境を用意しなくてもexeを生成できます。
 
 ローカルのWindows環境でビルドする場合:
 
@@ -135,10 +144,11 @@ exeを生成できます。
 # または: build.bat
 ```
 
-`dist\MediaConverter.exe` が生成されます。単一ファイルで、インストール
-作業は不要です。なお、ffmpegは同梱されていないため、音声・動画変換を
-行うには `ffmpeg.exe` / `ffprobe.exe` を `PATH` に通すか、exeと同じ
-フォルダに配置してください。
+`download-ffmpeg.ps1` が `ffmpeg.exe`/`ffprobe.exe` を `ffmpeg_bin\` に
+取得し（既にあればスキップ）、続けてPyInstallerが実行され、ffmpeg同梱の
+`dist\MediaConverter.exe` が生成されます。ffmpegはGPLライセンスのため、
+帰属表示については [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を
+参照してください。
 
 ## ライセンス
 

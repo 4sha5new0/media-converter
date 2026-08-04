@@ -8,3 +8,6 @@ dist/
 !media_converter.spec
 converted/
 .DS_Store
+ffmpeg_bin/
+ffmpeg_download.zip
+ffmpeg_extract_tmp/

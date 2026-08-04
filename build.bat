@@ -3,7 +3,8 @@ REM Build a standalone, no-install-required MediaConverter.exe (Windows).
 REM Usage (from the project root, in cmd.exe):
 REM   build.bat
 REM
-REM Requires Python 3.9+ on PATH. ffmpeg is NOT bundled - see README.
+REM Requires Python 3.9+ on PATH. ffmpeg is downloaded automatically and
+REM bundled into the exe (see download-ffmpeg.ps1 / THIRD_PARTY_NOTICES.md).
 
 setlocal
 
@@ -20,6 +21,9 @@ echo Installing dependencies...
 python -m pip install --upgrade pip >nul
 pip install -r requirements-dev.txt
 
+echo Fetching ffmpeg (for bundling)...
+powershell -ExecutionPolicy Bypass -File download-ffmpeg.ps1
+
 echo Cleaning previous build artifacts...
 if exist build rmdir /s /q build
 if exist dist rmdir /s /q dist
@@ -29,8 +33,6 @@ pyinstaller media_converter.spec
 
 echo.
 echo Build complete: dist\MediaConverter.exe
-echo This is a single portable exe - no installer needed.
-echo Remember: ffmpeg.exe / ffprobe.exe must be on PATH (or placed next
-echo to MediaConverter.exe) for audio/video conversion to work.
+echo ffmpeg/ffprobe are bundled inside the exe - no separate install needed.
 
 endlocal

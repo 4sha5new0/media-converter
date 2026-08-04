@@ -21,6 +21,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
+      - name: Download ffmpeg (to bundle into the exe)
+        run: .\download-ffmpeg.ps1
+
       - name: Build with PyInstaller
         run: pyinstaller media_converter.spec
 

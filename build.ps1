@@ -2,7 +2,8 @@
 # Usage (from the project root, in PowerShell):
 #   .\build.ps1
 #
-# Requires Python 3.9+ on PATH. ffmpeg is NOT bundled — see README.
+# Requires Python 3.9+ on PATH. ffmpeg is downloaded automatically and
+# bundled into the exe (see download-ffmpeg.ps1 / THIRD_PARTY_NOTICES.md).
 
 $ErrorActionPreference = "Stop"
 
@@ -18,6 +19,9 @@ Write-Host "Installing dependencies..."
 python -m pip install --upgrade pip | Out-Null
 pip install -r requirements-dev.txt
 
+Write-Host "Fetching ffmpeg (for bundling)..."
+.\download-ffmpeg.ps1
+
 Write-Host "Cleaning previous build artifacts..."
 Remove-Item -Recurse -Force build, dist -ErrorAction SilentlyContinue
 
@@ -26,6 +30,4 @@ pyinstaller media_converter.spec
 
 Write-Host ""
 Write-Host "Build complete: dist\MediaConverter.exe" -ForegroundColor Green
-Write-Host "This is a single portable exe - no installer needed." -ForegroundColor Green
-Write-Host "Remember: ffmpeg.exe / ffprobe.exe must be on PATH (or placed next" -ForegroundColor Yellow
-Write-Host "to MediaConverter.exe) for audio/video conversion to work." -ForegroundColor Yellow
+Write-Host "ffmpeg/ffprobe are bundled inside the exe - no separate install needed." -ForegroundColor Green

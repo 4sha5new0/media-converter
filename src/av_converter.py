@@ -1,13 +1,19 @@
 """
 Audio/video format conversion by shelling out to ffmpeg.
 
-ffmpeg/ffprobe are external dependencies. They must be installed and on
-PATH (or placed next to this script / the packaged .exe). This module
-does not bundle ffmpeg itself.
+ffmpeg/ffprobe resolution order:
+  1. Bundled binaries in ffmpeg_bin/ (either next to this source tree in
+     development, or embedded in the frozen .exe and extracted to
+     sys._MEIPASS/ffmpeg_bin/ at runtime by PyInstaller).
+  2. ffmpeg/ffprobe found on PATH.
+
+See download-ffmpeg.ps1 for how ffmpeg_bin/ gets populated on Windows.
 """
 
 import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Audio
@@ -121,12 +127,32 @@ def build_video_command(
 # ---------------------------------------------------------------------------
 
 
+def _bundled_bin_dir() -> Path:
+    """Directory to look for bundled ffmpeg_bin/, in dev or frozen (.exe) mode."""
+    if getattr(sys, "frozen", False):
+        # PyInstaller onefile extracts embedded data/binaries to sys._MEIPASS
+        # at runtime; falls back to the exe's own folder just in case.
+        base = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    else:
+        # src/av_converter.py -> project root is one level up
+        base = Path(__file__).resolve().parent.parent
+    return base / "ffmpeg_bin"
+
+
+def _resolve(binary_name: str) -> str:
+    exe_name = f"{binary_name}.exe" if sys.platform == "win32" else binary_name
+    bundled = _bundled_bin_dir() / exe_name
+    if bundled.is_file():
+        return str(bundled)
+    return shutil.which(binary_name) or binary_name
+
+
 def ffmpeg_path() -> str:
-    return shutil.which("ffmpeg") or "ffmpeg"
+    return _resolve("ffmpeg")
 
 
 def ffprobe_path() -> str:
-    return shutil.which("ffprobe") or "ffprobe"
+    return _resolve("ffprobe")
 
 
 def check_ffmpeg_available() -> bool:
